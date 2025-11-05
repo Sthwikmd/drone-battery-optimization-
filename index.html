@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Battery Optimization Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>Drone Battery Optimization Dashboard</h1>
+            <div class="header-status">
+                <span class="status status--success" id="connectionStatus">Connected</span>
+                <span class="timestamp" id="currentTime"></span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Control Panel -->
+            <section class="control-panel card">
+                <div class="card__body">
+                    <h3>Control Panel</h3>
+                    <div class="controls-grid">
+                        <button class="btn btn--primary" id="startMonitoring">Start Monitoring</button>
+                        <button class="btn btn--secondary" id="stopMonitoring">Stop Monitoring</button>
+                        <button class="btn btn--outline" id="returnToBase">Return to Base</button>
+                        <button class="btn" id="emergencyLanding" style="background: var(--color-error); color: white;">Emergency Landing</button>
+                    </div>
+                    <div class="algorithm-toggle">
+                        <label class="form-label">Optimization Mode:</label>
+                        <div class="toggle-buttons">
+                            <button class="btn btn--sm toggle-btn active" data-mode="without-cnn">Without CNN</button>
+                            <button class="btn btn--sm toggle-btn" data-mode="with-cnn">With CNN</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Monitoring Grid -->
+            <div class="monitoring-grid">
+                <!-- Battery Status Card -->
+                <section class="battery-status card">
+                    <div class="card__body">
+                        <h3>Battery Status</h3>
+                        <div class="battery-gauge">
+                            <div class="gauge-container">
+                                <svg class="gauge" viewBox="0 0 200 200">
+                                    <circle cx="100" cy="100" r="90" class="gauge-bg"></circle>
+                                    <circle cx="100" cy="100" r="90" class="gauge-fill" id="batteryGauge"></circle>
+                                    <text x="100" y="95" class="gauge-text" id="batteryPercent">75%</text>
+                                    <text x="100" y="115" class="gauge-subtext">Battery</text>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="battery-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Voltage:</span>
+                                <span class="detail-value" id="voltage">14.2V</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Current:</span>
+                                <span class="detail-value" id="current">2.8A</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Drain Rate:</span>
+                                <span class="detail-value" id="drainRate">85 mAh/min</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Flight Info Card -->
+                <section class="flight-info card">
+                    <div class="card__body">
+                        <h3>Flight Information</h3>
+                        <div class="flight-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="flightDuration">23:40</div>
+                                <div class="stat-label">Flight Duration</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="remainingTime">14:50</div>
+                                <div class="stat-label">Remaining Time</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="temperature">32°C</div>
+                                <div class="stat-label">Temperature</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Location Card -->
+                <section class="location-card card">
+                    <div class="card__body">
+                        <h3>Location & Navigation</h3>
+                        <div class="location-display">
+                            <div class="coordinates">
+                                <div class="coord-item">
+                                    <span class="coord-label">Latitude:</span>
+                                    <span class="coord-value" id="latitude">37.7749°</span>
+                                </div>
+                                <div class="coord-item">
+                                    <span class="coord-label">Longitude:</span>
+                                    <span class="coord-value" id="longitude">-122.4194°</span>
+                                </div>
+                                <div class="coord-item">
+                                    <span class="coord-label">Altitude:</span>
+                                    <span class="coord-value" id="altitude">120m</span>
+                                </div>
+                            </div>
+                            <div class="navigation-info">
+                                <div class="nav-item">
+                                    <span class="nav-label">Speed:</span>
+                                    <span class="nav-value" id="speed">15.3 m/s</span>
+                                </div>
+                                <div class="nav-item">
+                                    <span class="nav-label">Heading:</span>
+                                    <span class="nav-value" id="heading">245°</span>
+                                </div>
+                                <div class="nav-item">
+                                    <span class="nav-label">Signal:</span>
+                                    <span class="nav-value" id="signalStrength">87%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Telemetry Card -->
+                <section class="telemetry-card card">
+                    <div class="card__body">
+                        <h3>Live Telemetry</h3>
+                        <div class="telemetry-grid">
+                            <div class="telemetry-item">
+                                <div class="telemetry-label">GPS Accuracy</div>
+                                <div class="telemetry-value" id="gpsAccuracy">3.2m</div>
+                            </div>
+                            <div class="telemetry-item">
+                                <div class="telemetry-label">Satellites</div>
+                                <div class="telemetry-value" id="satellites">12</div>
+                            </div>
+                            <div class="telemetry-item">
+                                <div class="telemetry-label">Vibration</div>
+                                <div class="telemetry-value status--success" id="vibration">Low</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Comparison Section -->
+            <section class="comparison-section">
+                <div class="comparison-tabs">
+                    <button class="tab-btn active" data-tab="comparison">Optimization Comparison</button>
+                    <button class="tab-btn" data-tab="analytics">Analytics</button>
+                </div>
+
+                <!-- Comparison Tab -->
+                <div class="tab-content active" id="comparison">
+                    <div class="comparison-grid">
+                        <!-- Battery Usage Chart -->
+                        <div class="chart-card card">
+                            <div class="card__body">
+                                <h3>Battery Usage Over Time</h3>
+                                <div class="chart-container" style="position: relative; height: 300px;">
+                                    <canvas id="batteryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Metrics -->
+                        <div class="metrics-card card">
+                            <div class="card__body">
+                                <h3>Performance Comparison</h3>
+                                <div class="metrics-table">
+                                    <div class="table-header">
+                                        <div>Metric</div>
+                                        <div>Without CNN</div>
+                                        <div>With CNN</div>
+                                        <div>Improvement</div>
+                                    </div>
+                                    <div id="metricsTableBody">
+                                        <!-- Will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div class="tab-content" id="analytics">
+                    <div class="analytics-grid">
+                        <div class="efficiency-chart card">
+                            <div class="card__body">
+                                <h3>Power Efficiency Trends</h3>
+                                <div class="chart-container" style="position: relative; height: 250px;">
+                                    <canvas id="efficiencyChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="recommendations card">
+                            <div class="card__body">
+                                <h3>Optimization Recommendations</h3>
+                                <div class="recommendations-list">
+                                    <div class="recommendation-item">
+                                        <div class="rec-icon">🔋</div>
+                                        <div class="rec-text">Enable CNN optimization for 52% longer flight time</div>
+                                    </div>
+                                    <div class="recommendation-item">
+                                        <div class="rec-icon">🌡️</div>
+                                        <div class="rec-text">Monitor temperature - currently optimal</div>
+                                    </div>
+                                    <div class="recommendation-item">
+                                        <div class="rec-icon">⚡</div>
+                                        <div class="rec-text">Consider altitude adjustment for power savings</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
